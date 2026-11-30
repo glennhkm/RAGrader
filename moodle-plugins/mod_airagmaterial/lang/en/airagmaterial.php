@@ -39,6 +39,7 @@ $string['airagmaterial:manage'] = 'Manage AI RAG Materials';
 $string['materialfiles'] = 'Material files';
 $string['materialfiles_help'] = 'Upload PDF, PPTX, DOCX, or TXT files that will be automatically processed and stored in the vector database for AI RAG grading. Maximum file size: 50MB per file.';
 $string['material_intro_hint'] = 'Upload your course materials here. Files will be automatically vectorized into the AI knowledge base after saving.';
+$string['material_form_intro'] = 'Give this material collection a clear name, then upload your course files below. After you save, the files are vectorized in the background; the view page shows when AI grading can use them.';
 $string['file_section_hint'] = 'Accepted file types: PDF, PPTX, DOCX, TXT.';
 $string['vectorizestatus'] = 'Vectorization status';
 $string['status_pending'] = 'Pending vectorization';

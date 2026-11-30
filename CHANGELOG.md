@@ -8,6 +8,33 @@ listed in the table below.
 
 ## [Unreleased]
 
+Moodle fixes found by installing the v1.1.0 release ZIPs on Moodle 4.5 and 5.3 and grading a quiz end to end.
+
+### Component versions
+
+| Component | Version | Moodle plugin version | Requires |
+|-----------|---------|-----------------------|----------|
+| mod_airagmaterial | 1.2.2 | 2026113000 | Moodle 4.5+ |
+| mod_airagassign | 1.2.2 | 2026113000 | Moodle 4.5+ |
+| local_assign_ai_rag | 1.1.4 | 2026113000 | Moodle 4.5+ |
+
+The backend (1.5.0) and `aiprovider_rag` (1.1.1) are unchanged.
+
+### Fixed
+
+- `mod_airagassign`: in quiz mode, the teacher's review page now shows each question's criterion scores and citations. Quiz mode stores them per answer, and the page only read them from the submission, so the teacher saw the overall feedback alone while the student's result page showed the full breakdown.
+- `mod_airagassign`: the review page's submit button, the grade validation messages (review and manual grading) and the rubric-total check on the assignment form were hard-coded in Indonesian. They now come from the language pack, so an English site shows "Confirm Grade" instead of "Konfirmasi Nilai AI".
+- `mod_airagmaterial`: the material form no longer tells teachers to click "Vectorize materials" after saving. Files are vectorized automatically in the background.
+- `local_assign_ai_rag`: the default rubric template and the fallback criterion name are in English.
+
+### Documentation
+
+- [docs/moodle-setup.md](docs/moodle-setup.md): use one backend per Moodle site. Materials are stored per Moodle course id, so two sites that share a backend can share a course's materials. Also explains why a backend on `localhost` or a private address works.
+
+### Upgrade notes
+
+- Install the new ZIPs over the old ones (Site administration → Plugins → Install plugins) and run the upgrade. No database changes and no backend change.
+
 ## [1.1.0] - 2026-11-25
 
 Evaluation release: an offline grading-quality harness, the first published results, and safer handling of unusable AI responses.

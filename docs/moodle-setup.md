@@ -44,3 +44,9 @@ Set **Server URL** (e.g., `http://127.0.0.1:8000` or your internal backend URL) 
 
 After saving settings, purge Moodle caches (**Site administration → Development → Purge all caches**).
 
+### One backend per Moodle site
+
+Point each Moodle site at its own backend. The backend keeps course materials in collections named after the Moodle course id (`course_<id>_<embedding model>`), and it does not know which site a request comes from. Two sites that share one backend and both have, say, course id 2 would share that course's materials, so one site's grading could retrieve the other site's files. A test site and a production site count as two sites.
+
+The plugins send the server URL from the settings above with Moodle's URL blocklist (`curlsecurityblockedhosts`) bypassed, because the administrator chose that URL. A backend on `localhost` or a private address therefore works without changing that blocklist.
+

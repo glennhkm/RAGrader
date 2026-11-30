@@ -133,7 +133,7 @@ class utils {
 
         if (isset($rubric['criteria'])) {
             foreach ($rubric['criteria'] as $index => $criterion) {
-                $critname = $criterion['criterion'] ?? "Kriteria " . ($index + 1);
+                $critname = $criterion['criterion'] ?? "Criterion " . ($index + 1);
                 $output[] = "\n" . ($index + 1) . ". " . $critname;
                 
                 if (isset($criterion['levels'])) {
