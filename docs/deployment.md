@@ -4,6 +4,7 @@
 
 - Linux host with Docker Engine and Docker Compose plugin (`docker compose version`)
 - Network reachability between the Moodle server and the backend API port (`8000/tcp`)
+- One backend per Moodle site: course materials are stored per Moodle course id, so sites must not share a backend (see [Moodle setup](moodle-setup.md#one-backend-per-moodle-site))
 - Model providers — either the cloud defaults or your own endpoints (see [section 6](#6-model-providers)):
   - Defaults: `GROQ_API_KEY` and/or `OPENROUTER_API_KEY` (LLM chain) and `HUGGINGFACE_API_TOKEN` (`BAAI/bge-m3` embeddings)
   - Optional `PINECONE_API_KEY` (only for `ENABLE_RERANKING=true` with `RERANKER_TYPE=pinecone`, legacy `bge`)
