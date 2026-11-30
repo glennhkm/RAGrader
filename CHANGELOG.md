@@ -8,6 +8,8 @@ listed in the table below.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
 Moodle fixes found by installing the v1.1.0 release ZIPs on Moodle 4.5 and 5.3 and grading a quiz end to end.
 
 ### Component versions
@@ -156,7 +158,8 @@ First public release. It summarizes three development cycles.
 - Legacy vectors of files that were removed before the upgrade may remain in the course collection. AI RAG Assignment grading is owner-scoped and ignores them, but `local_assign_ai_rag` grades against the whole course collection and can still retrieve them; if that matters, clear the course collection and then re-vectorize the course's materials.
 - The AI RAG Material and AI RAG Assignment activity modules now call the RAG server through Moodle's HTTP client, which honours `$CFG->proxyhost`. If a proxy is configured, add the RAG server host to `$CFG->proxybypass`.
 
-[Unreleased]: https://github.com/glennhkm/RAGrader/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/glennhkm/RAGrader/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/glennhkm/RAGrader/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/glennhkm/RAGrader/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/glennhkm/RAGrader/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/glennhkm/RAGrader/releases/tag/v1.0.0
