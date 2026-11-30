@@ -24,11 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026112101;
+$plugin->version   = 2026113000;
 $plugin->requires  = 2024100700; // Moodle 4.5+
 $plugin->component = 'mod_airagassign';
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '1.2.1';
+$plugin->release   = '1.2.2';
 $plugin->dependencies = [
     'mod_airagmaterial' => 2026112100,
 ];
