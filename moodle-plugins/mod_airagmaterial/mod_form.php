@@ -42,7 +42,8 @@ class mod_airagmaterial_mod_form extends moodleform_mod {
         // ---- General section ----
         $mform->addElement('header', 'general', get_string('general', 'form'));
 
-        $mform->addElement('html', '<p class="text-muted small mb-3">Give this material collection a clear name, then upload your course files below. After saving, click <strong>"Vectorize materials"</strong> on the view page to enable AI grading.</p>');
+        $mform->addElement('html', html_writer::tag('p', get_string('material_form_intro', 'airagmaterial'),
+            ['class' => 'text-muted small mb-3']));
         $mform->addElement('text', 'name', get_string('airagmaterialname', 'airagmaterial'),
             ['size' => '64',
              'placeholder' => get_string('airagmaterialname_placeholder', 'airagmaterial')]);
