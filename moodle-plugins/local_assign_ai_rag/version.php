@@ -28,8 +28,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_assign_ai_rag';
-$plugin->release = '1.1.3';
-$plugin->version = 2026112100;
+$plugin->release = '1.1.4';
+$plugin->version = 2026113000;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [

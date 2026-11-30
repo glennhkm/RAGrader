@@ -1,6 +1,8 @@
 """Tests for LLMWrapper providers and the OpenAI-compatible chain executor."""
 
 import os
+import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -185,8 +187,20 @@ class LLMWrapperAndDepsTest(unittest.TestCase):
             "LLM_REQUEST_TIMEOUT": "10", "LLM_TOTAL_TIMEOUT": "10",
         }).llm
         wrapper = LLMWrapper(settings=settings, client_factory=fake)
-        # monotonic: deadline computed at 0 -> first endpoint at 0 -> second at 11 (past deadline)
-        with patch("src.rag.llm.time.monotonic", side_effect=[0.0, 0.0, 11.0]):
+        # monotonic: deadline computed at 0 -> first endpoint at 0 -> second at 11 (past deadline).
+        # The patch replaces the process-wide time.monotonic, so threads left running by
+        # earlier tests (event loops, test-client portals) would also draw from the fake
+        # sequence and exhaust it. Only this thread sees the fake clock.
+        fake_times = iter([0.0, 0.0, 11.0])
+        real_monotonic = time.monotonic
+        test_thread = threading.get_ident()
+
+        def fake_monotonic():
+            if threading.get_ident() != test_thread:
+                return real_monotonic()
+            return next(fake_times)
+
+        with patch("src.rag.llm.time.monotonic", side_effect=fake_monotonic):
             with self.assertRaises(RuntimeError) as ctx:
                 wrapper.generate("prompt")
         self.assertIn("All LLM providers failed", str(ctx.exception))
