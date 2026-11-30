@@ -39,6 +39,7 @@ $string['airagmaterial:manage'] = 'Kelola Materi AI RAG';
 $string['materialfiles'] = 'File materi';
 $string['materialfiles_help'] = 'Unggah file PDF, PPTX, DOCX, atau TXT yang akan diproses dan disimpan secara otomatis di database vektor untuk penilaian AI RAG. Ukuran maksimal: 50MB per file.';
 $string['material_intro_hint'] = 'Unggah materi pembelajaran Anda di sini. File akan secara otomatis divektorisasi ke basis pengetahuan AI setelah disimpan.';
+$string['material_form_intro'] = 'Beri nama yang jelas untuk kumpulan materi ini, lalu unggah berkas kuliah di bawah. Setelah disimpan, berkas divektorisasi di latar belakang; halaman materi menampilkan kapan penilaian AI dapat memakainya.';
 $string['file_section_hint'] = 'Tipe file yang diterima: PDF, PPTX, DOCX, TXT.';
 $string['vectorizestatus'] = 'Status vektorisasi';
 $string['status_pending'] = 'Menunggu vektorisasi';
