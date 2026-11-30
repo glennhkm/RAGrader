@@ -51,9 +51,9 @@ python tests/run_offline.py -v       # expect: Ran 221 tests ... OK (skipped=1)
 | Component | Version | Moodle `$plugin->version` | Requires |
 |---|---|---|---|
 | backend (FastAPI) | **1.5.0** (`backend/src/__init__.py`) | - | Python 3.12 |
-| `mod_airagmaterial` | **1.2.1** | `2026112101` | Moodle 4.5 (`2024100700`) |
-| `mod_airagassign` | **1.2.1** | `2026112101` | Moodle 4.5; depends on `mod_airagmaterial >= 2026112100` |
-| `local_assign_ai_rag` | 1.1.3 | `2026112100` | Moodle 4.5 |
+| `mod_airagmaterial` | **1.2.2** | `2026113000` | Moodle 4.5 (`2024100700`) |
+| `mod_airagassign` | **1.2.2** | `2026113000` | Moodle 4.5; depends on `mod_airagmaterial >= 2026112100` |
+| `local_assign_ai_rag` | **1.1.4** | `2026113000` | Moodle 4.5 |
 | `aiprovider_rag` | 1.1.1 | `2026071901` | Moodle 4.5 |
 
 **CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) has 21 jobs:
