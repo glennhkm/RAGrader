@@ -401,8 +401,10 @@ class mod_airagassign_mod_form extends moodleform_mod {
         $js_descph    = json_encode(get_string('criteriondesc_placeholder', 'airagassign'));
         $js_dellbl    = json_encode(get_string('delete', 'core'));
         $js_alertmin  = json_encode(get_string('criterion_required_error', 'airagassign'));
-        // Real-time validation labels (inline strings — no extra lang keys needed).
-        $js_lbl_diff   = json_encode('Selisih');
+        // Real-time validation labels.
+        $js_lbl_match  = json_encode(get_string('rubric_total_match', 'airagassign'));
+        $js_lbl_err    = json_encode(get_string('rubric_total_mismatch', 'airagassign'));
+        $js_lbl_diff   = json_encode(get_string('rubric_total_diff', 'airagassign'));
 
         $rowshtml = '';
         $nextidx  = 0;
@@ -458,8 +460,8 @@ class mod_airagassign_mod_form extends moodleform_mod {
             var descph   = {$js_descph};
             var dellbl   = {$js_dellbl};
             var alertmin = {$js_alertmin};
-            var lblMatch = "\u2714 Sesuai dengan nilai maksimum";
-            var lblErr   = "\u2716 Harus sama dengan nilai maksimum";
+            var lblMatch = {$js_lbl_match};
+            var lblErr   = {$js_lbl_err};
             var lblDiff  = {$js_lbl_diff};
 
             // ── Real-time rubric score validation ────────────────────────────────
@@ -908,9 +910,6 @@ class mod_airagassign_mod_form extends moodleform_mod {
         }
         if (!$hasmaterials && !$hasmanualfile) {
             $msg = 'At least one of "Select course materials" or "Manual Reference / Answer Key File" must be provided.';
-            if (current_language() === 'id') {
-                $msg = 'Setidaknya salah satu dari "Pilih materi pembelajaran" atau "Berkas Acuan / Kunci Jawaban (Manual)" harus diisi.';
-            }
             if (get_string_manager()->string_exists('knowledgebase_required_error', 'mod_airagassign')) {
                 $msg = get_string('knowledgebase_required_error', 'mod_airagassign');
             } else if (get_string_manager()->string_exists('knowledgebase_required_error', 'airagassign')) {
