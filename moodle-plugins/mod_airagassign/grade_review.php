@@ -297,17 +297,16 @@ if (!empty($submission->ai_feedback)) {
         ['class' => 'airag-feedback-block mb-3 small']);
 }
 
-// Criterion scores + citations from ai_response JSON.
-$aidata = !empty($submission->ai_response) ? json_decode($submission->ai_response, true) : null;
-
-if ($aidata) {
+// Criterion scores and citations from the ai_response JSON. Essay mode stores
+// them on the submission; quiz mode stores them on each answer.
+$renderaidata = function(array $aidata, string $label) use ($assign, $filemap, $OUTPUT): void {
     // Criterion scores.
     $criterionscores = $aidata['criterion_scores'] ?? [];
     $showcriterionscores = (($assign->rubricmode ?? '') === 'custom');
     if ($showcriterionscores && !empty($criterionscores)) {
         echo html_writer::start_tag('details', ['open' => '']);
         echo html_writer::tag('summary',
-            get_string('criteriascores', 'airagassign'),
+            get_string('criteriascores', 'airagassign') . $label,
             ['class' => 'btn btn-sm btn-airag-outline-info mb-2']);
         echo html_writer::start_tag('div', ['class' => 'airag-table-scroll']);
         echo html_writer::start_tag('table',
@@ -337,7 +336,7 @@ if ($aidata) {
     if (!empty($citations)) {
         echo html_writer::start_tag('details');
         echo html_writer::tag('summary',
-            get_string('citations', 'airagassign'),
+            get_string('citations', 'airagassign') . $label,
             ['class' => 'btn btn-sm btn-airag-outline-secondary mb-2']);
         echo html_writer::start_tag('ul', ['class' => 'list-group list-group-flush small']);
         foreach ($citations as $cit) {
@@ -386,6 +385,23 @@ if ($aidata) {
         }
         echo html_writer::end_tag('ul');
         echo html_writer::end_tag('details');
+    }
+};
+
+if ($assign->assignmode === 'quiz') {
+    $qnum = 1;
+    foreach ($questions as $q) {
+        $ans = $answermap[$q->id] ?? null;
+        $aidata = ($ans && !empty($ans->ai_response)) ? json_decode($ans->ai_response, true) : null;
+        if (is_array($aidata)) {
+            $renderaidata($aidata, ' (Q' . $qnum . ')');
+        }
+        $qnum++;
+    }
+} else {
+    $aidata = !empty($submission->ai_response) ? json_decode($submission->ai_response, true) : null;
+    if (is_array($aidata)) {
+        $renderaidata($aidata, '');
     }
 }
 
