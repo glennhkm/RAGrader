@@ -372,6 +372,10 @@ echo html_writer::end_tag('section'); // Grading form column.
 echo html_writer::end_tag('div'); // Two-column layout.
 echo html_writer::end_tag('div'); // airagassign-workflow-page.
 
+// Strings for the inline script, JSON-encoded so they are safe JS literals.
+$jsgradenumber   = json_encode(get_string('js_grade_number', 'airagassign'));
+$jsgradenegative = json_encode(get_string('js_grade_negative', 'airagassign'));
+$jsgradeovermax  = json_encode(get_string('js_grade_overmax', 'airagassign'));
 echo <<<JSBLOCK
 <script>
 (function () {
@@ -400,16 +404,16 @@ echo <<<JSBLOCK
         var max     = maxAttr !== null ? parseFloat(maxAttr) : NaN;
         var val     = parseFloat(input.value);
         if (input.value.trim() === '' || isNaN(val)) {
-            setValidity(input, false, 'Nilai harus diisi dengan angka.');
+            setValidity(input, false, {$jsgradenumber});
             return false;
         }
         if (val < 0) {
-            setValidity(input, false, 'Nilai tidak boleh kurang dari 0.');
+            setValidity(input, false, {$jsgradenegative});
             return false;
         }
         if (!isNaN(max) && val > max) {
             setValidity(input, false,
-                'Nilai melebihi batas maksimum (' + max + ').');
+                {$jsgradeovermax} + ' (' + max + ').');
             return false;
         }
         setValidity(input, true, '');

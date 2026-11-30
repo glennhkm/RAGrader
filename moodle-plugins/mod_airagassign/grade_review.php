@@ -297,17 +297,16 @@ if (!empty($submission->ai_feedback)) {
         ['class' => 'airag-feedback-block mb-3 small']);
 }
 
-// Criterion scores + citations from ai_response JSON.
-$aidata = !empty($submission->ai_response) ? json_decode($submission->ai_response, true) : null;
-
-if ($aidata) {
+// Criterion scores and citations from the ai_response JSON. Essay mode stores
+// them on the submission; quiz mode stores them on each answer.
+$renderaidata = function(array $aidata, string $label) use ($assign, $filemap, $OUTPUT): void {
     // Criterion scores.
     $criterionscores = $aidata['criterion_scores'] ?? [];
     $showcriterionscores = (($assign->rubricmode ?? '') === 'custom');
     if ($showcriterionscores && !empty($criterionscores)) {
         echo html_writer::start_tag('details', ['open' => '']);
         echo html_writer::tag('summary',
-            get_string('criteriascores', 'airagassign'),
+            get_string('criteriascores', 'airagassign') . $label,
             ['class' => 'btn btn-sm btn-airag-outline-info mb-2']);
         echo html_writer::start_tag('div', ['class' => 'airag-table-scroll']);
         echo html_writer::start_tag('table',
@@ -337,7 +336,7 @@ if ($aidata) {
     if (!empty($citations)) {
         echo html_writer::start_tag('details');
         echo html_writer::tag('summary',
-            get_string('citations', 'airagassign'),
+            get_string('citations', 'airagassign') . $label,
             ['class' => 'btn btn-sm btn-airag-outline-secondary mb-2']);
         echo html_writer::start_tag('ul', ['class' => 'list-group list-group-flush small']);
         foreach ($citations as $cit) {
@@ -386,6 +385,23 @@ if ($aidata) {
         }
         echo html_writer::end_tag('ul');
         echo html_writer::end_tag('details');
+    }
+};
+
+if ($assign->assignmode === 'quiz') {
+    $qnum = 1;
+    foreach ($questions as $q) {
+        $ans = $answermap[$q->id] ?? null;
+        $aidata = ($ans && !empty($ans->ai_response)) ? json_decode($ans->ai_response, true) : null;
+        if (is_array($aidata)) {
+            $renderaidata($aidata, ' (Q' . $qnum . ')');
+        }
+        $qnum++;
+    }
+} else {
+    $aidata = !empty($submission->ai_response) ? json_decode($submission->ai_response, true) : null;
+    if (is_array($aidata)) {
+        $renderaidata($aidata, '');
     }
 }
 
@@ -577,6 +593,12 @@ echo html_writer::end_tag('form');
 echo html_writer::end_tag('div'); // airagassign-workflow-page.
 
 // JS: real-time validation + toggle override panel.
+// Strings for the inline script, JSON-encoded so they are safe JS literals.
+$jsgradenumber   = json_encode(get_string('js_grade_number', 'airagassign'));
+$jsgradenegative = json_encode(get_string('js_grade_negative', 'airagassign'));
+$jsgradeovermax  = json_encode(get_string('js_grade_overmax', 'airagassign'));
+$jsconfirmgrade  = json_encode(get_string('confirmgrade', 'airagassign'));
+$jssavefinal     = json_encode(get_string('savefinalgrade', 'airagassign'));
 echo <<<JSBLOCK
 <script>
 (function () {
@@ -605,16 +627,16 @@ echo <<<JSBLOCK
         var max     = maxAttr !== null ? parseFloat(maxAttr) : NaN;
         var val     = parseFloat(input.value);
         if (input.value.trim() === '' || isNaN(val)) {
-            setValidity(input, false, 'Nilai harus diisi dengan angka.');
+            setValidity(input, false, {$jsgradenumber});
             return false;
         }
         if (val < 0) {
-            setValidity(input, false, 'Nilai tidak boleh kurang dari 0.');
+            setValidity(input, false, {$jsgradenegative});
             return false;
         }
         if (!isNaN(max) && val > max) {
             setValidity(input, false,
-                'Nilai melebihi batas maksimum (' + max + ').');
+                {$jsgradeovermax} + ' (' + max + ').');
             return false;
         }
         setValidity(input, true, '');
@@ -680,9 +702,9 @@ echo <<<JSBLOCK
         if (!sel || !panel || !submitBtn) return;
         var isOverride = sel.value === 'override';
         panel.style.display = isOverride ? '' : 'none';
-        submitBtn.innerHTML = isOverride
-            ? 'Simpan Nilai Akhir'
-            : 'Konfirmasi Nilai AI';
+        submitBtn.textContent = isOverride
+            ? {$jssavefinal}
+            : {$jsconfirmgrade};
         // Clear validation state when switching away from override.
         if (!isOverride) {
             document.querySelectorAll('#airag-override-panel .is-invalid, #airag-override-panel .is-valid')
