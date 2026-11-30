@@ -133,44 +133,44 @@ $PAGE->activityheader->disable();
 // Default rubric template.
 $defaultrubric = [
     'criteria' => [
-        'Pemahaman Konsep' => [
+        'Conceptual understanding' => [
             'points' => 25,
-            'description' => 'Kemampuan memahami dan menjelaskan konsep utama',
+            'description' => 'Understands and explains the key concepts',
             'levels' => [
-                'excellent' => 'Memahami konsep dengan sangat baik dan dapat menjelaskan dengan contoh yang tepat',
-                'good' => 'Memahami konsep dengan baik',
-                'fair' => 'Pemahaman konsep cukup namun masih ada kesalahan minor',
-                'poor' => 'Pemahaman konsep kurang atau banyak kesalahan'
+                'excellent' => 'Understands the concepts very well and explains them with apt examples',
+                'good' => 'Understands the concepts well',
+                'fair' => 'Adequate understanding with minor errors',
+                'poor' => 'Weak understanding or many errors'
             ]
         ],
-        'Analisis' => [
+        'Analysis' => [
             'points' => 25,
-            'description' => 'Kemampuan menganalisis dan menghubungkan konsep',
+            'description' => 'Analyses and connects the concepts',
             'levels' => [
-                'excellent' => 'Analisis mendalam dan komprehensif',
-                'good' => 'Analisis baik dengan penjelasan yang jelas',
-                'fair' => 'Analisis cukup namun kurang mendalam',
-                'poor' => 'Analisis kurang atau tidak ada'
+                'excellent' => 'Deep and comprehensive analysis',
+                'good' => 'Good analysis with a clear explanation',
+                'fair' => 'Adequate but shallow analysis',
+                'poor' => 'Weak or missing analysis'
             ]
         ],
-        'Kelengkapan Jawaban' => [
+        'Completeness' => [
             'points' => 25,
-            'description' => 'Kelengkapan dan kedalaman jawaban',
+            'description' => 'Covers every part of the question in enough depth',
             'levels' => [
-                'excellent' => 'Jawaban sangat lengkap dan mencakup semua aspek yang diminta',
-                'good' => 'Jawaban lengkap',
-                'fair' => 'Jawaban cukup lengkap namun ada yang terlewat',
-                'poor' => 'Jawaban tidak lengkap'
+                'excellent' => 'Very complete; covers every aspect asked for',
+                'good' => 'Complete',
+                'fair' => 'Mostly complete, with some parts missing',
+                'poor' => 'Incomplete'
             ]
         ],
-        'Referensi dan Sitasi' => [
+        'Use of course materials' => [
             'points' => 25,
-            'description' => 'Penggunaan referensi dari materi kuliah',
+            'description' => 'Draws on the course materials',
             'levels' => [
-                'excellent' => 'Menggunakan banyak referensi yang relevan dari materi kuliah',
-                'good' => 'Menggunakan beberapa referensi yang relevan',
-                'fair' => 'Menggunakan sedikit referensi',
-                'poor' => 'Tidak ada referensi atau referensi tidak relevan'
+                'excellent' => 'Draws on many relevant points from the course materials',
+                'good' => 'Draws on some relevant points',
+                'fair' => 'Draws on few points',
+                'poor' => 'Does not draw on the materials, or not relevantly'
             ]
         ]
     ]

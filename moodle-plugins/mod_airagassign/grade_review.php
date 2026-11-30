@@ -593,6 +593,12 @@ echo html_writer::end_tag('form');
 echo html_writer::end_tag('div'); // airagassign-workflow-page.
 
 // JS: real-time validation + toggle override panel.
+// Strings for the inline script, JSON-encoded so they are safe JS literals.
+$jsgradenumber   = json_encode(get_string('js_grade_number', 'airagassign'));
+$jsgradenegative = json_encode(get_string('js_grade_negative', 'airagassign'));
+$jsgradeovermax  = json_encode(get_string('js_grade_overmax', 'airagassign'));
+$jsconfirmgrade  = json_encode(get_string('confirmgrade', 'airagassign'));
+$jssavefinal     = json_encode(get_string('savefinalgrade', 'airagassign'));
 echo <<<JSBLOCK
 <script>
 (function () {
@@ -621,16 +627,16 @@ echo <<<JSBLOCK
         var max     = maxAttr !== null ? parseFloat(maxAttr) : NaN;
         var val     = parseFloat(input.value);
         if (input.value.trim() === '' || isNaN(val)) {
-            setValidity(input, false, 'Nilai harus diisi dengan angka.');
+            setValidity(input, false, {$jsgradenumber});
             return false;
         }
         if (val < 0) {
-            setValidity(input, false, 'Nilai tidak boleh kurang dari 0.');
+            setValidity(input, false, {$jsgradenegative});
             return false;
         }
         if (!isNaN(max) && val > max) {
             setValidity(input, false,
-                'Nilai melebihi batas maksimum (' + max + ').');
+                {$jsgradeovermax} + ' (' + max + ').');
             return false;
         }
         setValidity(input, true, '');
@@ -696,9 +702,9 @@ echo <<<JSBLOCK
         if (!sel || !panel || !submitBtn) return;
         var isOverride = sel.value === 'override';
         panel.style.display = isOverride ? '' : 'none';
-        submitBtn.innerHTML = isOverride
-            ? 'Simpan Nilai Akhir'
-            : 'Konfirmasi Nilai AI';
+        submitBtn.textContent = isOverride
+            ? {$jssavefinal}
+            : {$jsconfirmgrade};
         // Clear validation state when switching away from override.
         if (!isOverride) {
             document.querySelectorAll('#airag-override-panel .is-invalid, #airag-override-panel .is-valid')
