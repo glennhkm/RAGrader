@@ -37,8 +37,17 @@ Thumbs.db
 *.swo
 
 
-# Superpowers SDD scratch
+# Internal planning notes and agent scratch: keep them out of this public repo
 .superpowers/
+docs/superpowers/
+docs/PRD.md
+docs/HANDOFF.md
+
+# Moodle checkout used by dev/moodle/docker-compose.yml
+dev/moodle/moodle/
+
+# Output of examples/week1_to_week4_quiz/run_demo.sh
+examples/week1_to_week4_quiz/graded.csv
 
 # Real student data for evaluation (Cycle 4): never commit it; this repo is public
 private-data/

@@ -8,6 +8,15 @@ listed in the table below.
 
 ## [Unreleased]
 
+### Documentation
+
+- [docs/development.md](docs/development.md), a developer guide: prerequisites, the `.env` files, four ways to run the backend (bundled Ollama, a cloud model, a Python virtualenv with a stub model, the production stack), a local Moodle with the plugins mounted (`dev/moodle/docker-compose.yml`), every test with its expected output, and troubleshooting.
+- SECURITY.md: supported versions, private reporting through GitHub, scope and known limitations, and more hardening advice (TLS, where answers are sent, one backend per site, checksums).
+- CONTRIBUTING.md: the contribution workflow, version bumps, changelog and commit conventions.
+- README: prerequisites, an updated repository map and test overview, and a roadmap.
+- [docs/evaluation/README.md](docs/evaluation/README.md): the evaluation method is described in the README itself.
+- Internal planning documents were removed from the repository and its history, which changed every commit id. Tags and releases point to the rewritten commits.
+
 ## [1.1.1] - 2026-11-30
 
 Moodle fixes found by installing the v1.1.0 release ZIPs on Moodle 4.5 and 5.3 and grading a quiz end to end.
