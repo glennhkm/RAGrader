@@ -15,6 +15,7 @@ listed in the table below.
 - CONTRIBUTING.md: the contribution workflow, version bumps, changelog and commit conventions.
 - README: prerequisites, an updated repository map and test overview, and a roadmap.
 - [docs/evaluation/README.md](docs/evaluation/README.md): the evaluation method is described in the README itself.
+- [docs/evaluation/README.md](docs/evaluation/README.md#injection-results-by-template): the 4a injection results split by template.
 - Internal planning documents were removed from the repository and its history, which changed every commit id. Tags and releases point to the rewritten commits.
 
 ## [1.1.1] - 2026-11-30
