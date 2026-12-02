@@ -1,6 +1,6 @@
 # Example: Weeks 1–3 Materials → Week 4 Quiz
 
-This kit reproduces the canonical scenario from the PRD: an instructor uploads
+This kit reproduces RAGrader's core scenario: an instructor uploads
 Week 1–4 networking notes into one namespace, then grades a Week 4 quiz whose
 scope is **only** Weeks 1–3. Week 4 (TLS) is ingested on purpose so you can see
 that scoped retrieval never cites it.
