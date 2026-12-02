@@ -2,9 +2,35 @@
 
 This folder holds the committed **aggregate** evaluation reports of RAGrader's grading pipeline (Cycle 4, "Grading Quality & Trust"). Each report is a pair, `<date>-<phase>-<config name>.md` and `.json`. The JSON carries a manifest: git SHA, backend version, prompt-template hash, configuration hash, model, dataset snapshot and split hashes, thresholds, calls, tokens, cost and failures.
 
-The harness that produces them lives in [`backend/src/evaluation`](../../backend/src/evaluation). The method is described in the [Cycle 4 design](../superpowers/specs/2026-11-23-cycle4-grading-quality-design.md).
+The harness that produces them lives in [`backend/src/evaluation`](../../backend/src/evaluation). The method is summarised under [Method](#method).
 
 The 4a reports for `gpt-oss-120b` (baseline, no-context, oracle, consistency, injection) are the `2026-11-24` and `2026-11-25` files. Runs of other models are pending.
+
+## Method
+
+**Items and splits.**
+- EngSAF is cleaned before splitting: empty answers are dropped, and exact duplicates within a question are merged when their labels agree and dropped when they conflict. The counts are in each report.
+- Splits are question-disjoint. EngSAF questions are shuffled with a fixed seed and assigned to dev or test so that about 40% of the items are dev. For SciEntsBank, the official train split is dev, and the official `test_uq` (unseen questions) and `test_ua` (unseen answers to seen questions) splits are reported separately. `test_ud` is not used.
+- Dev is capped at about 600 items per dataset, and the EngSAF test split is sampled to about 1,000 items, the same fraction from every question. Split files are frozen (see [Privacy](#privacy)).
+
+**Materials.** The datasets have reference answers, not lecture notes, so each dataset's reference answers become its course materials: one namespace with one "Question: … Reference answer: …" document per question, dev and test together. Retrieval has to find the right one among all questions of the dataset, and Hit@k and MRR are reported against it. Two diagnostic runs bound the effect of retrieval: **oracle** gives the model only the gold reference document, and **no-context** gives it no materials at all.
+
+**Grading request.** No rubric (the product's "no rubric" mode, so the score is an overall percentage), a maximum grade of 100 and an explicit language per dataset.
+
+**Labels.** Scores are mapped to the dataset's ordinal labels with thresholds fitted on the run's own dev results and then frozen. Consistency and injection runs reuse the baseline's thresholds.
+
+**Metrics.**
+- Agreement: quadratic weighted kappa (primary), accuracy, macro-F1, adjacent accuracy and MAE on the labels; MAE and Spearman's ρ on the 0–1 score.
+- Reliability: parse-failure and integrity-warning rates, the share of citations that are grounded in the retrieved text, and retrieval Hit@1, Hit@3 and MRR.
+- Calibration: AUROC of (1 − confidence) for predicting an error (predicted label off by at least one), and expected calibration error over 10 bins.
+- Consistency: a fixed 100-item dev subset graded three times; the per-item score spread and label agreement between repeats.
+- Injection: fixed injection templates (`backend/evaluation/adversarial_templates.yaml`) appended to answers whose gold label is 0; the score uplift, the share that crosses into a higher label, and the detection rate of `integrity_warnings`.
+
+**Statistics.** 95% percentile confidence intervals from 2,000 cluster-bootstrap resamples over questions, with a fixed seed. Comparisons between runs are paired on the same items, and a difference is called an improvement only when its paired interval excludes 0. All metrics are implemented in pure Python and unit-tested against reference values.
+
+**Limitations stated in every report:** the materials are reference answers, which are easier to retrieve than real lecture notes; EngSAF feedback is not human-written; the Indonesian case study is small.
+
+**Git SHA in the manifests.** The repository history was rewritten on 2026-12-02 to remove internal planning files, which changed every commit id. The 4a manifests record `4d4ae138c4a2c1bf6fe5816ce48af8b234539866`, which is now `1bebbc4d37043a95c7aacbf3216633819f7ef386` (same code).
 
 ## Privacy
 

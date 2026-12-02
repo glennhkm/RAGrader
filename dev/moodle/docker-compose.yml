@@ -1,0 +1,59 @@
+# Throwaway Moodle for developing and trying the RAGrader plugins. NOT for production.
+#
+# It joins the network of the RAGrader backend stack, so Moodle reaches the API by
+# service name. Step-by-step instructions: docs/development.md, section "Run Moodle
+# with the plugins".
+#
+#   git clone --depth 1 -b MOODLE_405_STABLE https://github.com/moodle/moodle.git dev/moodle/moodle
+#   docker compose -f dev/moodle/docker-compose.yml up -d --wait
+#
+# Variables (all optional):
+#   MOODLE_PORT       host port of the Moodle site         (default 8090)
+#   RAGRADER_NETWORK  Docker network of the backend stack  (default backend_default)
+#   PG_IMAGE          PostgreSQL image; Moodle 5.3 needs 17 (default postgres:17-alpine)
+#   DOCROOT           /var/www/html for Moodle 4.5, /var/www/html/public for 5.1+
+#   PLUGIN_ROOT       /var/www/html for Moodle 4.5, /var/www/html/public for 5.1+
+name: ragrader-moodle-dev
+
+services:
+  db:
+    image: ${PG_IMAGE:-postgres:17-alpine}
+    environment:
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: moodle
+      POSTGRES_DB: moodle
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "moodle"]
+      interval: 3s
+      retries: 20
+
+  web:
+    image: moodlehq/moodle-php-apache:8.3
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APACHE_DOCUMENT_ROOT: ${DOCROOT:-/var/www/html}
+    ports:
+      - "127.0.0.1:${MOODLE_PORT:-8090}:80"
+    volumes:
+      - ./moodle:/var/www/html
+      - moodledata:/var/www/moodledata
+      # The plugins are mounted from the repository, so code changes show up after
+      # a cache purge (or an upgrade, when version.php changes).
+      - ../../moodle-plugins/mod_airagmaterial:${PLUGIN_ROOT:-/var/www/html}/mod/airagmaterial
+      - ../../moodle-plugins/mod_airagassign:${PLUGIN_ROOT:-/var/www/html}/mod/airagassign
+      - ../../moodle-plugins/aiprovider_rag:${PLUGIN_ROOT:-/var/www/html}/ai/provider/rag
+      - ../../moodle-plugins/local_assign_ai_rag:${PLUGIN_ROOT:-/var/www/html}/local/assign_ai_rag
+    networks: [default, ragrader]
+
+volumes:
+  pgdata:
+  moodledata:
+
+networks:
+  ragrader:
+    external: true
+    name: ${RAGRADER_NETWORK:-backend_default}
