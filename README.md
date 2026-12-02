@@ -51,21 +51,29 @@ See [docs/architecture.md](docs/architecture.md) for the complete endpoint contr
 
 ```text
 RAGrader/
-├── backend/                  # FastAPI + ChromaDB + Redis + HAProxy RAG service + CLI (MIT)
+├── backend/                  # FastAPI RAG service, CLI and evaluation harness (MIT)
+│   ├── src/                  # API, RAG pipeline, ingestion, vector store, CLI, evaluation
+│   ├── tests/                # Unit tests (network blocked)
+│   ├── integration_tests/    # Full-stack tests and a stub model
+│   └── evaluation/           # Experiment configs, frozen splits, synthetic set
 ├── moodle-plugins/           # Moodle plugins for Moodle 4.5 LTS / 5.1+ (GPL-3.0-or-later)
 │   ├── mod_airagmaterial/    # Course material upload & background vectorization activity
 │   ├── mod_airagassign/      # AI RAG essay/quiz assignment with HITL teacher review
 │   ├── local_assign_ai_rag/  # Optional integration for Moodle standard mod_assign
 │   └── aiprovider_rag/       # Moodle Core AI subsystem provider configuration
+├── dev/moodle/               # Throwaway Moodle in Docker for plugin development
 ├── examples/
 │   └── week1_to_week4_quiz/  # Sample materials, rubric, answers and demo script
-├── scripts/
-│   └── build-plugins.sh      # Packages Moodle-ready ZIP archives into dist/
-├── docs/                     # Architecture, deployment, and Moodle setup guides
-└── .github/workflows/ci.yml  # Python tests, PHP lint, and ZIP build verification
+├── scripts/                  # Plugin ZIP packaging and release-notes extraction
+├── docs/                     # Developer, architecture, deployment, Moodle and evaluation guides
+└── .github/workflows/        # CI (unit, integration, PHP lint, Moodle PHPUnit, ZIPs) and releases
 ```
 
 ## Quick Start
+
+**Prerequisites:** Docker with Compose v2. For the CLI and tests: Python 3.12. For the plugins: PHP 8.1+ and `zip`. The bundled local model needs about 8 GB of free RAM and 6 GB of disk.
+
+> **Developing or running it on your own machine?** The [Developer Guide](docs/development.md) walks through every setup (no keys, cloud model, Python virtualenv, local Moodle with the plugins), explains the `.env` files, and lists each test with its expected output.
 
 ### A. 10-Minute Local Quickstart (no cloud keys)
 
@@ -77,7 +85,7 @@ cp .env.dev.example .env.dev
 docker compose -f docker-compose.dev.yml --profile local up -d --build
 docker compose -f docker-compose.dev.yml exec ollama ollama pull qwen2.5:7b-instruct
 docker compose -f docker-compose.dev.yml exec ollama ollama pull bge-m3
-curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/health   # {"status":"healthy","version":"1.5.0"}
 ```
 
 Then run the sample "Weeks 1–3 materials → Week 4 quiz" kit (the CLI only needs `pip install -r backend/requirements-cli.txt`):
@@ -96,9 +104,12 @@ cp .env.example .env
 # Defaults: Groq/OpenRouter LLM chain + HuggingFace embeddings (set GROQ_API_KEY /
 # OPENROUTER_API_KEY, HUGGINGFACE_API_TOKEN) — or point every stage at your own
 # OpenAI-compatible/local models (see docs/deployment.md). Optionally set API_AUTH_TOKEN.
+mkdir -p data/chroma_db data/uploads logs && sudo chown -R 10001:10001 data logs   # containers run as uid 10001
 docker compose up -d --build --remove-orphans
 curl -fsS http://127.0.0.1:8000/health
 ```
+
+See the [Production Deployment Guide](docs/deployment.md) for the firewall, token and backup steps.
 
 ### C. CLI & Batch Grading
 
@@ -136,26 +147,31 @@ Tagged releases (`vX.Y.Z`) are published on the GitHub Releases page with the fo
 ## Testing & Verification
 
 ```bash
-# Run backend unit tests
-make test PYTHON=python3
-
-# Lint all Moodle plugin PHP files
-make lint-php
-
-# Build and verify Moodle ZIP archives
-make build-plugins
+make test            # backend unit tests, network blocked (needs Python 3.12 + backend/requirements.txt)
+make lint-php        # syntax-check every Moodle plugin PHP file
+make build-plugins   # build and verify the four Moodle ZIPs into dist/
 ```
+
+CI also runs an evaluation smoke check, full-stack integration tests (HAProxy, two API replicas, Chroma, Redis, stub model) and Moodle PHPUnit on Moodle 4.5, 5.1, 5.2 and 5.3. The [Developer Guide](docs/development.md#6-run-the-tests) shows how to run each one locally and what a pass looks like.
 
 ## Documentation
 
-- [Product Requirements Document (PRD)](docs/PRD.md)
+- [Developer Guide (setup, `.env`, local Moodle, tests)](docs/development.md)
 - [Architecture & API Contract](docs/architecture.md)
 - [Production Deployment Guide](docs/deployment.md)
 - [Moodle Plugin Setup & Configuration](docs/moodle-setup.md)
-- [Project Status & Handoff (current state, next steps)](docs/HANDOFF.md)
 - [Evaluation Harness (reproducing grading-quality reports)](docs/evaluation/README.md)
+- [Changelog](CHANGELOG.md)
 - [Contributing Guidelines](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
+
+## Roadmap
+
+- Evaluate more models with the same harness (other open models and a smaller one), and check that grading through the API agrees with the in-process grader on a real model.
+- Improve recognition of partially correct answers and make the confidence value calibrated enough to guide review.
+- Evaluate Indonesian on real course data.
+
+Questions and bug reports: [GitHub Issues](https://github.com/glennhkm/RAGrader/issues). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## License
 
